@@ -2275,7 +2275,7 @@
                     }
                     // === نهاية التحقق من البصمة ===
                     
-                   checkUserRoleAndRedirect({ email: 'student@fakhriblogs.com', user_metadata: { role: 'student', code: codeInput } });              
+                  await checkUserRoleAndRedirect({ email: 'student@fakhriblogs.com', user_metadata: { role: 'student', code: codeInput } });              
                 } catch (err) {
                 alert(err.message || 'الكود غير صحيح أو محظور');
                 console.error(err);
