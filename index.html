@@ -2275,31 +2275,10 @@
                     }
                     // === نهاية التحقق من البصمة ===
                     
-                    const email = `student_${codeInput.toLowerCase()}@fakhriblogs.com`;
-                    
-                    const { data: signInData, error: signInError } = await window.supabaseInstance.auth.signInWithPassword({
-                        email: email, password: codeInput
-                    });
-                    
-                    if(signInError) {
-                        const { data: signUpData, error: signUpError } = await window.supabaseInstance.auth.signUp({
-                            email: email, password: codeInput,
-                            options: { data: { role: 'student' } }
-                        });
-                        
-                        if(signUpError && !signUpError.message.includes('already registered')) throw signUpError;
-                        
-                        const { data: retrySignInData, error: retrySignInError } = await window.supabaseInstance.auth.signInWithPassword({
-                            email: email, password: codeInput
-                        });
-                        
-                        if(retrySignInError) throw retrySignInError;
-                        await checkUserRoleAndRedirect(retrySignInData.user);
-                    } else {
-                        await checkUserRoleAndRedirect(signInData.user);
-                    }
-                }
-            } catch (err) {
+                    const cleanCode = codeInput.trim().toUpperCase();
+const { data: codeRecord, error: codeLookupError } = await window.supabaseInstance  .from('login_codes')  .select('*')  .eq('code', cleanCode)  .eq('is_active', true)  .maybeSingle();
+if (codeLookupError) throw codeLookupError;if (!codeRecord) throw new Error('الكود غير صحيح أو غير نشط');
+await checkUserRoleAndRedirect({  email: `${cleanCode.toLowerCase()}@student.local`,  user_metadata: { role: 'student', code: cleanCode }});
                 alert(err.message || 'الكود غير صحيح أو محظور');
                 console.error(err);
             } finally {
