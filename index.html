@@ -2279,6 +2279,7 @@
 const { data: codeRecord, error: codeLookupError } = await window.supabaseInstance  .from('login_codes')  .select('*')  .eq('code', cleanCode)  .eq('is_active', true)  .maybeSingle();
 if (codeLookupError) throw codeLookupError;if (!codeRecord) throw new Error('الكود غير صحيح أو غير نشط');
 await checkUserRoleAndRedirect({  email: `${cleanCode.toLowerCase()}@student.local`,  user_metadata: { role: 'student', code: cleanCode }});
+                    } catch (err) {
                 alert(err.message || 'الكود غير صحيح أو محظور');
                 console.error(err);
             } finally {
